@@ -14,13 +14,23 @@ def convert_pdfs_to_markdown(folder_path, output_folder_path):
     # Create the output folder if it does not exist
     os.makedirs(output_folder_path, exist_ok=True)
 
-    # Iterate through all files in the folder
-    for filename in os.listdir(folder_path):
-        # Check if the file is a PDF
-        if filename.endswith('.pdf'):
-            pdf_path = os.path.join(folder_path, filename)
+    # Iterate through all files in the folder tree
+    for current_root, _, filenames in os.walk(folder_path):
+        for filename in filenames:
+            # Check if the file is a PDF
+            if not filename.lower().endswith('.pdf'):
+                continue
+
+            pdf_path = os.path.join(current_root, filename)
+            relative_root = os.path.relpath(current_root, folder_path)
             markdown_filename = os.path.splitext(filename)[0] + '.md'
-            markdown_path = os.path.join(output_folder_path, markdown_filename)
+            markdown_dir = output_folder_path
+
+            if relative_root != '.':
+                markdown_dir = os.path.join(output_folder_path, relative_root)
+
+            os.makedirs(markdown_dir, exist_ok=True)
+            markdown_path = os.path.join(markdown_dir, markdown_filename)
 
             # Run markitdown through the current Python interpreter
             command = [sys.executable, '-m', 'markitdown', pdf_path, '-o', markdown_path]
